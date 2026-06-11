@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Derivadas Algebraicas</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, sans-serif;
+}
+
+body{
+    background:#0a0a0a;
+    color:white;
+}
+
+/* Pantalla de presentación */
+#inicio{
+    position:fixed;
+    width:100%;
+    height:100vh;
+    background:linear-gradient(135deg,#000,#240046,#5a189a);
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    z-index:1000;
+    text-align:center;
+}
+
+#inicio h1{
+    font-size:3rem;
+    color:#d8b4fe;
+    margin-bottom:10px;
+}
+
+#inicio h2{
+    color:white;
+    margin-bottom:30px;
+}
+
+#entrarBtn{
+    padding:15px 40px;
+    font-size:1.2rem;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+    background:#9d4edd;
+    color:white;
+    transition:0.3s;
+}
+
+#entrarBtn:hover{
+    background:#c77dff;
+    transform:scale(1.05);
+}
+
+.container{
+    max-width:1100px;
+    margin:auto;
+    padding:20px;
+}
+
+header{
+    text-align:center;
+    margin-bottom:30px;
+}
+
+header h1{
+    color:#c77dff;
+    font-size:2.8rem;
+}
+
+header h2{
+    color:#d8b4fe;
+}
+
+.calculadora{
+    background:#111;
+    padding:20px;
+    border-radius:15px;
+    border:2px solid #7b2cbf;
+}
+
+input{
+    width:100%;
+    padding:15px;
+    font-size:1.1rem;
+    border:none;
+    border-radius:10px;
+    margin-bottom:15px;
+    background:#222;
+    color:white;
+}
+
+.botones{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+}
+
+button{
+    padding:12px 20px;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+    background:#7b2cbf;
+    color:white;
+    font-weight:bold;
+    transition:0.3s;
+}
+
+button:hover{
+    background:#9d4edd;
+}
+
+.resultado,
+.procedimiento,
+.historial{
+    margin-top:20px;
+    background:#181818;
+    padding:15px;
+    border-radius:10px;
+}
+
+h3{
+    color:#c77dff;
+    margin-bottom:10px;
+}
+
+ol li{
+    margin-bottom:8px;
+}
+
+.historial ul{
+    list-style:none;
+}
+
+.historial li{
+    padding:5px;
+    border-bottom:1px solid #333;
+}
+</style>
+</head>
+<body>
+
+<div id="inicio">
+    <h1>Derivadas Algebraicas</h1>
+    <h2>José Alan Aranda Sánchez</h2>
+    <button id="entrarBtn">Entrar</button>
+</div>
+
+<div class="container">
+
+<header>
+    <h1>Derivadas Algebraicas</h1>
+    <h2>José Alan Aranda Sánchez</h2>
+</header>
+
+<div class="calculadora">
+
+<input type="text" id="funcion" placeholder="Ejemplo: 3x^2 + 5x + 2">
+
+<div class="botones">
+    <button onclick="derivar()">Derivar</button>
+    <button onclick="borrarTodo()">Borrar</button>
+    <button onclick="copiarResultado()">Copiar Resultado</button>
+    <button onclick="mostrarHistorial()">Mostrar Historial</button>
+</div>
+
+<div class="resultado">
+    <h3>Resultado</h3>
+    <p id="resultado">Aquí aparecerá la derivada.</p>
+</div>
+
+<div class="procedimiento">
+    <h3>Procedimiento (10 pasos)</h3>
+    <ol id="pasos">
+        <li>Ingresa la función algebraica.</li>
+        <li>Identifica cada término del polinomio.</li>
+        <li>Determina el coeficiente de cada término.</li>
+        <li>Determina el exponente de cada término.</li>
+        <li>Aplica la regla de la potencia.</li>
+        <li>Multiplica coeficiente por exponente.</li>
+        <li>Resta 1 al exponente.</li>
+        <li>Simplifica cada término derivado.</li>
+        <li>Combina los términos obtenidos.</li>
+        <li>Presenta la derivada final.</li>
+    </ol>
+</div>
+
+<div class="historial">
+    <h3>Historial</h3>
+    <ul id="historialLista"></ul>
+</div>
+
+</div>
+</div>
+
+<script>
+
+document.getElementById("entrarBtn").addEventListener("click",()=>{
+    document.getElementById("inicio").style.display="none";
+});
+
+let historial=[];
+
+function derivar(){
+
+    let expresion=document.getElementById("funcion").value.trim();
+
+    if(expresion===""){
+        alert("Ingresa una función.");
+        return;
+    }
+
+    let terminos=expresion.replace(/-/g,'+-').split('+');
+
+    let resultado=[];
+
+    terminos.forEach(t=>{
+
+        t=t.trim();
+
+        if(t==="") return;
+
+        let match=t.match(/^([+-]?\d*)x\^(\d+)$/);
+
+        if(match){
+
+            let coef=match[1];
+
+            if(coef==="" || coef==="+") coef=1;
+            if(coef==="-" ) coef=-1;
+
+            coef=parseFloat(coef);
+
+            let exp=parseInt(match[2]);
+
+            let nuevoCoef=coef*exp;
+            let nuevoExp=exp-1;
+
+            if(nuevoExp===0){
+                resultado.push(`${nuevoCoef}`);
+            }
+            else if(nuevoExp===1){
+                resultado.push(`${nuevoCoef}x`);
+            }
+            else{
+                resultado.push(`${nuevoCoef}x^${nuevoExp}`);
+            }
+
+        }
+
+        else{
+
+            let match2=t.match(/^([+-]?\d*)x$/);
+
+            if(match2){
+                let coef=match2[1];
+
+                if(coef==="" || coef==="+") coef=1;
+                if(coef==="-" ) coef=-1;
+
+                resultado.push(`${coef}`);
+            }
+        }
+
+    });
+
+    let derivada=resultado.join(" + ");
+
+    if(derivada===""){
+        derivada="0";
+    }
+
+    document.getElementById("resultado").innerText=derivada;
+
+    historial.push(`${expresion} → ${derivada}`);
+
+    actualizarHistorial();
+
+    generarPasos(expresion,derivada);
+}
+
+function generarPasos(funcion,derivada){
+
+document.getElementById("pasos").innerHTML=`
+<li>Se recibe la función: ${funcion}</li>
+<li>Se identifican los términos del polinomio.</li>
+<li>Se localizan los coeficientes numéricos.</li>
+<li>Se identifican los exponentes.</li>
+<li>Se aplica la regla de potencia.</li>
+<li>Se multiplica coeficiente por exponente.</li>
+<li>Se reduce el exponente en una unidad.</li>
+<li>Se derivan todos los términos.</li>
+<li>Se simplifica la expresión resultante.</li>
+<li>Resultado final: <b>${derivada}</b></li>
+`;
+}
+
+function borrarTodo(){
+    document.getElementById("funcion").value="";
+    document.getElementById("resultado").innerText="Aquí aparecerá la derivada.";
+}
+
+function copiarResultado(){
+
+    let texto=document.getElementById("resultado").innerText;
+
+    navigator.clipboard.writeText(texto);
+
+    alert("Resultado copiado.");
+}
+
+function actualizarHistorial(){
+
+    let lista=document.getElementById("historialLista");
+
+    lista.innerHTML="";
+
+    historial.forEach(item=>{
+
+        let li=document.createElement("li");
+
+        li.textContent=item;
+
+        lista.appendChild(li);
+
+    });
+}
+
+function mostrarHistorial(){
+    actualizarHistorial();
+    alert("Historial actualizado.");
+}
+
+</script>
+
+</body>
+</html>
